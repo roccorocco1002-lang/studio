@@ -1,0 +1,16 @@
+name: Tieni sveglio il database
+on:
+  schedule:
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Controllo del database (svuota anche il cestino oltre i 30 giorni)
+        run: |
+          curl -fsS -X POST "https://adrslrdojftbeyvzudol.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: sb_publishable_BQG9-U1RxTVo4LiVuzvAUQ__dmbfirT" \
+            -H "Content-Type: application/json" -d '{}'
