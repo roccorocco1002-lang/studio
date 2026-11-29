@@ -1,0 +1,32 @@
+name: Pubblica l'app
+on:
+  push:
+    branches: [main]
+    paths: ['studio.zip', '.github/workflows/pubblica.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Estrai lo zip
+        run: |
+          if [ ! -f studio.zip ]; then echo "Manca studio.zip: caricalo nella pagina del repository"; exit 1; fi
+          mkdir sito && unzip -q studio.zip -d sito && touch sito/.nojekyll
+          ls sito
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sito
+      - id: deploy
+        uses: actions/deploy-pages@v4
