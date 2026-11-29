@@ -2,7 +2,7 @@ name: Pubblica l'app
 on:
   push:
     branches: [main]
-    paths: ['studio.zip', '.github/workflows/pubblica.yml']
+    paths: ['**.zip', '.github/workflows/pubblica.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,10 +19,14 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Estrai lo zip
+        with:
+          fetch-depth: 0
+      - name: Estrai lo zip caricato per ultimo
         run: |
-          if [ ! -f studio.zip ]; then echo "Manca studio.zip: caricalo nella pagina del repository"; exit 1; fi
-          mkdir sito && unzip -q studio.zip -d sito && touch sito/.nojekyll
+          ZIP=$(git log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -m1 '\.zip$' || true)
+          if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then echo "Nessuno zip da pubblicare: caricalo nella pagina del repository"; exit 1; fi
+          echo "Pubblico $ZIP"
+          mkdir sito && unzip -q "$ZIP" -d sito && touch sito/.nojekyll
           ls sito
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
