@@ -27,6 +27,8 @@ jobs:
           if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then echo "Nessuno zip da pubblicare: caricalo nella pagina del repository"; exit 1; fi
           echo "Pubblico $ZIP"
           mkdir sito && unzip -q "$ZIP" -d sito && touch sito/.nojekyll
+          # correzione per gli zip vecchi: l'app non deve coprire i siti dei clienti
+          if [ -f ritocchi/sw.js ] && ! grep -q allowlist sito/sw.js; then cp ritocchi/sw.js sito/sw.js; echo "sw.js corretto"; fi
           ls sito
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
